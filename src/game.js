@@ -17,7 +17,21 @@ const createWorld = () => {
             isGameOver: false,
             score: 0,
         },
-        config: { height: 50, width: 200, velocity: 3 },
+        config: {
+            height: 50,
+            width: 200,
+            velocity: 3,
+            colorPallete: [
+                r.GREEN,
+                r.GRAY,
+                r.PINK,
+                r.PURPLE,
+                r.MAGENTA,
+                r.MAROON,
+                r.DARKGREEN,
+                r.ORANGE,
+            ],
+        },
     };
 };
 
@@ -68,23 +82,21 @@ const update = (world) => {
 
     if (r.IsKeyPressed(r.KEY_SPACE)) {
         world.stack = [...o.addToStack(world.stack, world.currentRec)];
-        world.currentRec.rec = o.newCurrentRec(world.stack);
+        world.currentRec = o.newCurrentRec(
+            world.stack,
+            world.config.colorPallete,
+        );
+        console.log({ rec: world.currentRec });
     }
 
-    if (o.isOutOfBounds(world.currentRec.rec, WIDTH)) {
-        world.config.velocity *= -1;
-    }
-
-    world.currentRec.rec.x += world.config.velocity;
+    o.updateRecs(world, WIDTH);
 };
 
 const draw = (world) => {
     const { stack, currentRec } = world;
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
-    for (const { rec, color } of stack) {
-        r.DrawRectangleRec(rec, color);
-    }
+    o.drawStackedRecs(stack);
     r.DrawRectangleRec(currentRec.rec, currentRec.color);
     r.EndDrawing();
 };
