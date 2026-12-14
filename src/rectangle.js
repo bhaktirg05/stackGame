@@ -33,11 +33,12 @@ const addToStack = (stack, currentRec) => {
     return stack;
 };
 
-const newCurrentRec = (stack) => {
+const newCurrentRec = (stack, pallete) => {
     const rect = { ...stack.at(-1).rec };
-    rect.y = stack.at(-1).rec.y - stack.at(-1).rec.height;
+    const color = pallete[stack.length % pallete.length];
+    rect.y = stack.at(-1).rec.y - rect.height;
 
-    return rect;
+    return { rec: rect, color };
 };
 
 const updateRecs = (world, WIDTH) => {

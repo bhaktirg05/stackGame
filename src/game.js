@@ -18,7 +18,7 @@ const createWorld = () => {
             score: 0,
         },
         config: {
-            height: 50,
+            height: 30,
             width: 200,
             velocity: 3,
             colorPallete: [
@@ -82,8 +82,7 @@ const update = (world) => {
 
     if (r.IsKeyPressed(r.KEY_SPACE)) {
         world.stack = [...o.addToStack(world.stack, world.currentRec)];
-        world.currentRec.rec = o.newCurrentRec(world.stack);
-        world.currentRec.color = pallete[world.stack.length % pallete.length];
+        world.currentRec = o.newCurrentRec(world.stack, pallete);
     }
 
     o.updateRecs(world, WIDTH);
@@ -91,10 +90,17 @@ const update = (world) => {
 
 const draw = (world) => {
     const { stack, currentRec } = world;
+
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
+
     o.drawStackedRecs(stack);
     r.DrawRectangleRec(currentRec.rec, currentRec.color);
+
+    if (world.state.isGameOver) {
+        r.DrawText("GAME OVER", 150, 200, 80, r.BLACK);
+    }
+
     r.EndDrawing();
 };
 
