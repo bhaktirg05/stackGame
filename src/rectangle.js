@@ -4,6 +4,7 @@ const getNewRec = (rec1, { rec, color }) => {
     const x = Math.max(rec1.x, rec.x);
     const end = Math.min(rec1.x + rec1.width, rec.x + rec.width);
     const newWidth = end - x;
+
     return {
         rec: {
             x,
@@ -14,6 +15,7 @@ const getNewRec = (rec1, { rec, color }) => {
         color,
     };
 };
+
 const drawStackedRecs = (stack) => {
     for (const { rec, color } of stack) {
         r.DrawRectangleRec(rec, color);
@@ -30,11 +32,9 @@ const addToStack = (stack, currentRec) => {
     return stack;
 };
 
-const newCurrentRec = (stack, pallete) => {
-    const rect = { ...stack.at(-1) };
-    rect.rec.y = stack.at(-1).rec.y - stack.at(-1).rec.height;
-    rect.color = pallete[stack.length % pallete.length];
-    // console.log(rect);
+const newCurrentRec = (stack) => {
+    const rect = { ...stack.at(-1).rec };
+    rect.y = stack.at(-1).rec.y - stack.at(-1).rec.height;
 
     return rect;
 };

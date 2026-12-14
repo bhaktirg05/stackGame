@@ -65,8 +65,6 @@ const setup = () => {
     r.InitWindow(WIDTH, HEIGHT, TITLE);
     r.SetTargetFPS(FPS);
 
-    console.log(world.currentRec);
-
     return world;
 };
 
@@ -82,11 +80,7 @@ const update = (world) => {
 
     if (r.IsKeyPressed(r.KEY_SPACE)) {
         world.stack = [...o.addToStack(world.stack, world.currentRec)];
-        world.currentRec = o.newCurrentRec(
-            world.stack,
-            world.config.colorPallete,
-        );
-        console.log({ rec: world.currentRec });
+        world.currentRec.rec = o.newCurrentRec(world.stack);
     }
 
     o.updateRecs(world, WIDTH);
