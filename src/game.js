@@ -51,6 +51,7 @@ const setup = () => {
             color: r.RED,
         },
     ];
+
     world.currentRec = {
         rec: {
             x: world.stack.at(-1).rec.x,
@@ -70,6 +71,7 @@ const setup = () => {
 
 const update = (world) => {
     const { WIDTH } = world.screen;
+    const { colorPallete: pallete } = world.config;
 
     if (world.state.isGameOver) return;
 
@@ -81,6 +83,7 @@ const update = (world) => {
     if (r.IsKeyPressed(r.KEY_SPACE)) {
         world.stack = [...o.addToStack(world.stack, world.currentRec)];
         world.currentRec.rec = o.newCurrentRec(world.stack);
+        world.currentRec.color = pallete[world.stack.length % pallete.length];
     }
 
     o.updateRecs(world, WIDTH);

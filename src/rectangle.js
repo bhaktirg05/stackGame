@@ -29,6 +29,7 @@ const isOutOfBounds = (rect, WIDTH) => {
 const addToStack = (stack, currentRec) => {
     const newRec = getNewRec(stack.at(-1).rec, currentRec);
     stack.push(newRec);
+
     return stack;
 };
 
