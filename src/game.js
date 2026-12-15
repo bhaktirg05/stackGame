@@ -20,17 +20,7 @@ const createWorld = () => {
         config: {
             height: 30,
             width: 200,
-            velocity: 3,
-            colorPallete: [
-                r.GREEN,
-                r.GRAY,
-                r.PINK,
-                r.PURPLE,
-                r.MAGENTA,
-                r.MAROON,
-                r.DARKGREEN,
-                r.ORANGE,
-            ],
+            velocity: 4,
         },
     };
 };
@@ -40,23 +30,24 @@ const setup = () => {
     const { WIDTH, HEIGHT, TITLE, FPS } = world.screen;
     const { height, width } = world.config;
 
-    world.stack = [
-        {
-            rec: {
-                x: WIDTH / 2 - width / 2,
-                y: 600,
-                width,
-                height,
-            },
-            color: r.RED,
+    world.config.initialRec = {
+        rec: {
+            x: WIDTH / 2 - width / 2,
+            y: HEIGHT - height,
+            width,
+            height,
         },
-    ];
+        color: r.RED,
+    };
+
+    world.stack = [{ ...world.config.initialRec }];
+    const lastRec = world.stack.at(-1).rec;
 
     world.currentRec = {
         rec: {
-            x: world.stack.at(-1).rec.x,
-            y: world.stack.at(-1).rec.y - height,
-            width: world.stack.at(-1).rec.width,
+            x: lastRec.x,
+            y: lastRec.y - height,
+            width: lastRec.width,
             height: height,
         },
         color: r.YELLOW,
@@ -71,7 +62,6 @@ const setup = () => {
 
 const update = (world) => {
     const { WIDTH } = world.screen;
-    const { colorPallete: pallete } = world.config;
 
     if (world.state.isGameOver) return;
 
@@ -81,25 +71,30 @@ const update = (world) => {
     }
 
     if (r.IsKeyPressed(r.KEY_SPACE)) {
-        world.stack = [...o.addToStack(world.stack, world.currentRec)];
-        world.currentRec = o.newCurrentRec(world.stack, pallete);
+        o.placeRectangle(world);
+        world.state.score++;
     }
 
-    o.updateRecs(world, WIDTH);
+    o.updateCurrentRec(world, WIDTH);
+};
+
+const drawGameInfo = (state) => {
+    r.DrawText("Score : " + state.score, 630, 20, 30, r.RED);
+
+    if (state.isGameOver) {
+        r.DrawText("GAME OVER", 150, 200, 80, r.BLACK);
+    }
 };
 
 const draw = (world) => {
-    const { stack, currentRec } = world;
+    const { stack, currentRec, state } = world;
 
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
     o.drawStackedRecs(stack);
     r.DrawRectangleRec(currentRec.rec, currentRec.color);
-
-    if (world.state.isGameOver) {
-        r.DrawText("GAME OVER", 150, 200, 80, r.BLACK);
-    }
+    drawGameInfo(state);
 
     r.EndDrawing();
 };

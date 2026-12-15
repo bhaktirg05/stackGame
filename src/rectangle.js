@@ -1,4 +1,5 @@
 const r = require("raylib");
+const { random } = require("./math");
 
 const getNewRec = (rec1, { rec, color }) => {
     const x = Math.max(rec1.x, rec.x);
@@ -17,9 +18,9 @@ const getNewRec = (rec1, { rec, color }) => {
 };
 
 const drawStackedRecs = (stack) => {
-    for (const { rec, color } of stack) {
+    stack.forEach(({ rec, color }) => {
         r.DrawRectangleRec(rec, color);
-    }
+    });
 };
 
 const isOutOfBounds = (rect, WIDTH) => {
@@ -33,20 +34,45 @@ const addToStack = (stack, currentRec) => {
     return stack;
 };
 
-const newCurrentRec = (stack, pallete) => {
+const newCurrentRec = (stack) => {
     const rect = { ...stack.at(-1).rec };
-    const color = pallete[stack.length % pallete.length];
+    const color = {
+        r: random(0, 256),
+        g: random(0, 256),
+        b: random(0, 256),
+        a: 255,
+    };
     rect.y = stack.at(-1).rec.y - rect.height;
 
     return { rec: rect, color };
 };
 
-const updateRecs = (world, WIDTH) => {
-    if (isOutOfBounds(world.currentRec.rec, WIDTH)) {
-        world.config.velocity *= -1;
+const getVelocity = (currentRec, WIDTH, config) => {
+    if (isOutOfBounds(currentRec.rec, WIDTH)) {
+        config.velocity *= -1;
     }
 
-    world.currentRec.rec.x += world.config.velocity;
+    return config.velocity;
+};
+
+const updateCurrentRec = ({ currentRec, config }, WIDTH) => {
+    const velocity = getVelocity(currentRec, WIDTH, config);
+    currentRec.rec.x += velocity;
+};
+
+const handleOverStack = (world) => {
+    world.stack.shift();
+    world.stack.forEach(({ rec }) => (rec.y += world.config.height));
+    world.currentRec.rec.y = world.stack.at(-1).rec.y - world.config.height;
+};
+
+const placeRectangle = (world) => {
+    world.stack = [...addToStack(world.stack, world.currentRec)];
+    world.currentRec = newCurrentRec(world.stack);
+
+    if (world.stack.length > 15) {
+        handleOverStack(world);
+    }
 };
 
 module.exports = {
@@ -54,6 +80,8 @@ module.exports = {
     isOutOfBounds,
     addToStack,
     newCurrentRec,
-    updateRecs,
+    updateCurrentRec,
     drawStackedRecs,
+    handleOverStack,
+    placeRectangle,
 };
