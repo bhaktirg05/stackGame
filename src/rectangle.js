@@ -27,14 +27,14 @@ const isOutOfBounds = (rect, WIDTH) => {
     return rect.x <= 0 || rect.x + rect.width >= WIDTH;
 };
 
-const addToStack = (stack, currentRec) => {
-    const newRec = getNewRec(stack.at(-1).rec, currentRec);
+const addToStack = (stack, topRec) => {
+    const newRec = getNewRec(stack.at(-1).rec, topRec);
     stack.push(newRec);
 
     return stack;
 };
 
-const newCurrentRec = (stack) => {
+const newTopRec = (stack) => {
     const rect = { ...stack.at(-1).rec };
     const color = {
         r: random(0, 256),
@@ -47,41 +47,39 @@ const newCurrentRec = (stack) => {
     return { rec: rect, color };
 };
 
-const getVelocity = (currentRec, WIDTH, config) => {
-    if (isOutOfBounds(currentRec.rec, WIDTH)) {
+const getVelocity = (topRec, WIDTH, config) => {
+    if (isOutOfBounds(topRec.rec, WIDTH)) {
         config.velocity *= -1;
     }
 
     return config.velocity;
 };
 
-const updateCurrentRec = ({ currentRec, config }, WIDTH) => {
-    const velocity = getVelocity(currentRec, WIDTH, config);
-    currentRec.rec.x += velocity;
+const updateTopRec = ({ topRec, config }, WIDTH) => {
+    const velocity = getVelocity(topRec, WIDTH, config);
+    topRec.rec.x += velocity;
 };
 
-const handleOverStack = (world) => {
-    world.stack.shift();
-    world.stack.forEach(({ rec }) => (rec.y += world.config.height));
-    world.currentRec.rec.y = world.stack.at(-1).rec.y - world.config.height;
-};
+// const handleOverStack = (world) => {
+//     world.stack.shift();
+//     world.stack.forEach(({ rec }) => (rec.y += world.config.height));
+//     world.topRec.rec.y = world.stack.at(-1).rec.y - world.config.height;
+// };
 
 const placeRectangle = (world) => {
-    world.stack = [...addToStack(world.stack, world.currentRec)];
-    world.currentRec = newCurrentRec(world.stack);
+    world.stack = [...addToStack(world.stack, world.topRec)];
+    world.topRec = newTopRec(world.stack);
 
-    if (world.stack.length > 15) {
-        handleOverStack(world);
-    }
+    // if (world.stack.length > 15) {
+    //     handleOverStack(world);
+    // }
 };
 
 module.exports = {
     getNewRec,
     isOutOfBounds,
     addToStack,
-    newCurrentRec,
-    updateCurrentRec,
     drawStackedRecs,
-    handleOverStack,
+    updateTopRec,
     placeRectangle,
 };

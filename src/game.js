@@ -1,81 +1,49 @@
 const r = require("raylib");
 const o = require("./rectangle");
+const c = require("./clouds");
+const { createWorld } = require("./world");
 
 const running = () => {
     return !r.WindowShouldClose();
 };
 
-const createWorld = () => {
-    return {
-        screen: {
-            WIDTH: 800,
-            HEIGHT: 700,
-            TITLE: "Stack Game",
-            FPS: 60,
-        },
-        state: {
-            isGameOver: false,
-            score: 0,
-        },
-        config: {
-            height: 30,
-            width: 200,
-            velocity: 4,
-        },
-    };
+const setupWindow = ({ WIDTH, HEIGHT, TITLE, FPS }) => {
+    r.SetTraceLogLevel(r.LOG_NONE);
+    r.InitWindow(WIDTH, HEIGHT, TITLE);
+    r.SetTargetFPS(FPS);
 };
 
 const setup = () => {
     const world = createWorld();
-    const { WIDTH, HEIGHT, TITLE, FPS } = world.screen;
-    const { height, width } = world.config;
 
-    world.config.initialRec = {
-        rec: {
-            x: WIDTH / 2 - width / 2,
-            y: HEIGHT - height,
-            width,
-            height,
-        },
-        color: r.RED,
-    };
+    setupWindow(world.screen);
 
-    world.stack = [{ ...world.config.initialRec }];
-    const lastRec = world.stack.at(-1).rec;
-
-    world.currentRec = {
-        rec: {
-            x: lastRec.x,
-            y: lastRec.y - height,
-            width: lastRec.width,
-            height: height,
-        },
-        color: r.YELLOW,
-    };
-
-    r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(WIDTH, HEIGHT, TITLE);
-    r.SetTargetFPS(FPS);
+    world.cloudsTex = c.getCloudTexture();
+    world.clouds = c.getClouds(world.cloudsTex);
 
     return world;
 };
 
 const update = (world) => {
-    const { WIDTH } = world.screen;
+    const { state, topRec, camera, stack, screen } = world;
 
-    if (world.state.isGameOver) return;
+    if (state.isGameOver) return;
 
-    if (world.currentRec.rec.width <= 0) {
-        world.state.isGameOver = true;
+    if (topRec.rec.width <= 0) {
+        state.isGameOver = true;
         return;
     }
 
     if (r.IsKeyPressed(r.KEY_SPACE)) {
         o.placeRectangle(world);
-        world.state.score++;
+        state.score++;
     }
 
-    o.updateCurrentRec(world, WIDTH);
+    if (stack.length > 5 && r.IsKeyPressed(r.KEY_SPACE)) {
+        camera.target.y -= 10;
+    }
+
+    o.updateTopRec(world, screen.WIDTH);
 };
 
 const drawGameInfo = (state) => {
@@ -87,19 +55,28 @@ const drawGameInfo = (state) => {
 };
 
 const draw = (world) => {
-    const { stack, currentRec, state } = world;
+    const { stack, topRec, state, camera, screen, clouds } = world;
 
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
+    r.BeginMode2D(camera);
+    r.DrawRectangleGradientV(0, -1000, screen.WIDTH, 2000, r.SKYBLUE, r.WHITE);
 
+    c.drawClouds(clouds);
     o.drawStackedRecs(stack);
-    r.DrawRectangleRec(currentRec.rec, currentRec.color);
+    r.DrawRectangleRec(topRec.rec, topRec.color);
+
+    r.EndMode2D();
+
     drawGameInfo(state);
 
     r.EndDrawing();
 };
 
-const teardown = () => {
+const teardown = (world) => {
+    r.UnloadRenderTexture(world.cloudsTex[0]);
+    r.UnloadRenderTexture(world.cloudsTex[1]);
+    r.UnloadRenderTexture(world.cloudsTex[2]);
     r.CloseWindow();
 };
 
