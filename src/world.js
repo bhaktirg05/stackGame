@@ -36,7 +36,7 @@ const createWorld = () => {
     const stack = [{ ...config.initialRec }];
 
     const lastRec = stack.at(-1).rec;
-    const topRec = {
+    const topBlock = {
         rec: {
             x: lastRec.x,
             y: lastRec.y - config.height,
@@ -46,7 +46,16 @@ const createWorld = () => {
         color: r.YELLOW,
     };
 
-    return { screen, state, config, camera, stack, topRec };
+    const bg = {
+        x: 0,
+        y: -1000,
+        width: screen.WIDTH,
+        height: 2000,
+        c1: r.SKYBLUE,
+        c2: r.WHITE,
+    };
+
+    return { screen, state, config, camera, stack, topBlock, bg };
 };
 
 module.exports = { createWorld };

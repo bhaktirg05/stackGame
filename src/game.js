@@ -1,5 +1,5 @@
 const r = require("raylib");
-const o = require("./rectangle");
+const { placeBlock, updateTopBlock, drawStackedBlocks } = require("./blocks");
 const c = require("./clouds");
 const { createWorld } = require("./world");
 
@@ -25,25 +25,26 @@ const setup = () => {
 };
 
 const update = (world) => {
-    const { state, topRec, camera, stack, screen } = world;
+    const { state, topBlock, camera, stack, screen } = world;
+    const stackMinLimit = 5;
 
     if (state.isGameOver) return;
 
-    if (topRec.rec.width <= 0) {
+    if (topBlock.rec.width <= 0) {
         state.isGameOver = true;
         return;
     }
 
     if (r.IsKeyPressed(r.KEY_SPACE)) {
-        o.placeRectangle(world);
+        placeBlock(world);
         state.score++;
     }
 
-    if (stack.length > 5 && r.IsKeyPressed(r.KEY_SPACE)) {
-        camera.target.y -= 10;
+    if (stack.length > stackMinLimit && r.IsKeyPressed(r.KEY_SPACE)) {
+        camera.target.y -= 20;
     }
 
-    o.updateTopRec(world, screen.WIDTH);
+    updateTopBlock(world, screen.WIDTH);
 };
 
 const drawGameInfo = (state) => {
@@ -55,21 +56,22 @@ const drawGameInfo = (state) => {
 };
 
 const draw = (world) => {
-    const { stack, topRec, state, camera, screen, clouds } = world;
+    const { stack, topBlock, state, camera, clouds, bg } = world;
 
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
-    r.BeginMode2D(camera);
-    r.DrawRectangleGradientV(0, -1000, screen.WIDTH, 2000, r.SKYBLUE, r.WHITE);
 
+    r.BeginMode2D(camera);
+
+    r.DrawRectangleGradientV(bg.x, bg.y, bg.width, bg.height, bg.c1, bg.c2);
     c.drawClouds(clouds);
-    o.drawStackedRecs(stack);
-    r.DrawRectangleRec(topRec.rec, topRec.color);
+
+    drawStackedBlocks(stack);
+    r.DrawRectangleRec(topBlock.rec, topBlock.color);
 
     r.EndMode2D();
 
     drawGameInfo(state);
-
     r.EndDrawing();
 };
 
